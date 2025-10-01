@@ -10,6 +10,15 @@ public class Bootstrap implements ServiceSetup {
 
   @Override
   public DependencyProvider createDependencyProvider() {
-    return DependencyProvider.single(new FraudDetectionService());
+    return new DependencyProvider() {
+      @Override
+      public <T> T getDependency(Class<T> clazz) {
+        if (clazz == FraudDetectionService.class) {
+          return (T) new FraudDetectionService();
+        } else {
+          throw new RuntimeException("No such dependency found: " + clazz);
+        }
+      }
+    };
   }
 }
