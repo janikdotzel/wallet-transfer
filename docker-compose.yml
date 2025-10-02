@@ -55,21 +55,37 @@ services:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
 
-  wallet-transfer-service:
-    image: transfer-workflow-compensation:1.0-SNAPSHOT-20251002111121
-    container_name: wallet-transfer-service
+  kafka-topic-creator:
+    image: confluentinc/cp-kafka:7.4.4
+    container_name: kafka-topic-creator
     depends_on:
-      - postgres-db
-    ports:
-      - "9000:9000"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    environment:
-      # jvm -D properties can be added under this environment map (note: remove this comment when adding properties)
-      JAVA_TOOL_OPTIONS: >
+      kafka:
+        condition: service_healthy
+    command: >
+      bash -c "
+        echo 'Creating kafka topic...' &&
+        kafka-topics --bootstrap-server kafka:29092 --create --if-not-exists --topic wallet-topic --partitions 1 --replication-factor 1 &&
+        echo 'Kafka topic created.'
+      "
 
-      # those variables are defined in the .env file
-      STANDALONE_SINGLE_NODE:
-        true
-      DB_HOST:
-        "postgres-db"
+#  wallet-transfer-service:
+#    image: transfer-workflow-compensation:1.0-SNAPSHOT-20251002125033
+#    container_name: wallet-transfer-service
+#    depends_on:
+#      postgres-db:
+#        condition: service_healthy
+#      kafka-topic-creator:
+#        condition: service_completed_successfully
+#    ports:
+#      - "9000:9000"
+#    extra_hosts:
+#      - "host.docker.internal:host-gateway"
+#    environment:
+#      # jvm -D properties can be added under this environment map (note: remove this comment when adding properties)
+#      JAVA_TOOL_OPTIONS: >
+#
+#      # those variables are defined in the .env file
+#      STANDALONE_SINGLE_NODE:
+#        true
+#      DB_HOST:
+#        "postgres-db"
