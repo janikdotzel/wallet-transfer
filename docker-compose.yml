@@ -69,7 +69,7 @@ services:
       "
 
   wallet-transfer-service:
-    image: transfer-workflow-compensation:1.0-SNAPSHOT-20251002125033
+    image: transfer-workflow-compensation:latest
     container_name: wallet-transfer-service
     depends_on:
       postgres-db:
