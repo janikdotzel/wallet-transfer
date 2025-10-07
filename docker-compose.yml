@@ -68,24 +68,26 @@ services:
         echo 'Kafka topic created.'
       "
 
-#  wallet-transfer-service:
-#    image: transfer-workflow-compensation:1.0-SNAPSHOT-20251002125033
-#    container_name: wallet-transfer-service
-#    depends_on:
-#      postgres-db:
-#        condition: service_healthy
-#      kafka-topic-creator:
-#        condition: service_completed_successfully
-#    ports:
-#      - "9000:9000"
-#    extra_hosts:
-#      - "host.docker.internal:host-gateway"
-#    environment:
-#      # jvm -D properties can be added under this environment map (note: remove this comment when adding properties)
-#      JAVA_TOOL_OPTIONS: >
-#
-#      # those variables are defined in the .env file
-#      STANDALONE_SINGLE_NODE:
-#        true
-#      DB_HOST:
-#        "postgres-db"
+  wallet-transfer-service:
+    image: transfer-workflow-compensation:1.0-SNAPSHOT-20251002125033
+    container_name: wallet-transfer-service
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+      kafka-topic-creator:
+        condition: service_completed_successfully
+    ports:
+      - "9000:9000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      # jvm -D properties can be added under this environment map (note: remove this comment when adding properties)
+      JAVA_TOOL_OPTIONS: >
+
+      # those variables are defined in the .env file
+      STANDALONE_SINGLE_NODE:
+        true
+      DB_HOST:
+        "postgres-db"
+      BROKER_SERVERS:
+        "kafka:29092"
